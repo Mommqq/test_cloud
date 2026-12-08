@@ -519,14 +519,6 @@
             </tbody>
           </table>
         </div>
-
-        <div class="callout">
-          <b>为什么验证目录有 3,168 张 PNG，但验证目标图是 251 张？</b>
-          <ul>
-            <li>验证目录中的 <b>DTU</b> 含 2,352 张多视角/多光照图像；若全部计入验证指标，会造成单一物体集占比过高且同场景重复计分。</li>
-            <li>因此 <code>val_manifest.json</code> 按场景抽取 <b>251 张待压缩目标图 <code>target_x</code></b>（Cityscapes 100 + Flickr2K 100 + DTU 30 + HDR+ 21），其余 <b>2,917 张</b>作为配对参考图 <code>oracle_y_paths</code>。</li>
-          </ul>
-        </div>
       </div>
 
       <div class="two-col">
@@ -794,19 +786,22 @@
         </div>
       </div>
 
-      <div class="demo-controls">
-        <span class="ctrl-label">输入场景模式：</span>
-        <button class="pill-btn active" data-mode="0">1. 连拍 (HDR+)</button>
-        <button class="pill-btn" data-mode="1">2. 车载双目 (Cityscapes)</button>
-        <button class="pill-btn" data-mode="2">3. 多视角 (DTU)</button>
-        <button class="pill-btn" data-mode="3">4. 无参考单图 (Flickr2K)</button>
-        <span class="ctrl-sep"></span>
-        <span class="ctrl-label">传输码率档位：</span>
-        <button class="pill-btn" data-tier="0">Tier 0 (0.017 bpp)</button>
-        <button class="pill-btn" data-tier="1">Tier 1 (0.035 bpp)</button>
-        <button class="pill-btn active" data-tier="2">Tier 2 (0.051 bpp)</button>
-        <button class="pill-btn" data-tier="3">Tier 3 (0.057 bpp)</button>
-        <button class="pill-btn" data-tier="4">Tier 4 (0.062 bpp)</button>
+      <div class="demo-controls" style="flex-direction:column;align-items:flex-start;gap:10px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <span class="ctrl-label">输入场景模式：</span>
+          <button class="pill-btn active" data-mode="0">1. 连拍 (HDR+)</button>
+          <button class="pill-btn" data-mode="1">2. 车载双目 (Cityscapes)</button>
+          <button class="pill-btn" data-mode="2">3. 多视角 (DTU)</button>
+          <button class="pill-btn" data-mode="3">4. 无参考单图 (Flickr2K)</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <span class="ctrl-label">传输码率档位：</span>
+          <button class="pill-btn" data-tier="0">Tier 0 (0.017 bpp)</button>
+          <button class="pill-btn" data-tier="1">Tier 1 (0.035 bpp)</button>
+          <button class="pill-btn active" data-tier="2">Tier 2 (0.051 bpp)</button>
+          <button class="pill-btn" data-tier="3">Tier 3 (0.057 bpp)</button>
+          <button class="pill-btn" data-tier="4">Tier 4 (0.062 bpp)</button>
+        </div>
       </div>
 
       <div class="stage-progress" id="stage-progress">
