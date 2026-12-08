@@ -1,0 +1,356 @@
+{
+  "val_samples": [
+    {
+      "label": "验证集 · 单图自然场景 (P1/P2)",
+      "sample_id": "val_flickr2k_002345",
+      "source_dataset": "flickr2k",
+      "protocol_group": "P1_P2_single_retrieval",
+      "is_single": true,
+      "oracle_y_count": 0,
+      "copy_y1_metrics": null,
+      "target_img": "demo_assets/images/val_flickr2k_0_x.webp",
+      "oracle_imgs": []
+    },
+    {
+      "label": "验证集 · 单图自然场景 (P1/P2)",
+      "sample_id": "val_flickr2k_002504",
+      "source_dataset": "flickr2k",
+      "protocol_group": "P1_P2_single_retrieval",
+      "is_single": true,
+      "oracle_y_count": 0,
+      "copy_y1_metrics": null,
+      "target_img": "demo_assets/images/val_flickr2k_1_x.webp",
+      "oracle_imgs": []
+    },
+    {
+      "label": "验证集 · 连拍多图 (P3a Burst)",
+      "sample_id": "val_hdrplus_1125_20151227_131916_499_payload_N001",
+      "source_dataset": "hdrplus_full",
+      "protocol_group": "P3a_burst",
+      "is_single": false,
+      "oracle_y_count": 1,
+      "copy_y1_metrics": {
+        "psnr": 46.7183,
+        "lpips_alex": 0.00179,
+        "dists": 0.00247
+      },
+      "target_img": "demo_assets/images/val_hdrplus_full_0_x.webp",
+      "oracle_imgs": [
+        "demo_assets/images/val_hdrplus_full_0_y0.webp"
+      ]
+    },
+    {
+      "label": "验证集 · 多视角物体 (P3b Multi-view)",
+      "sample_id": "val_dtu_scan17_g04_rect_039_4_r5000",
+      "source_dataset": "dtu_mvs",
+      "protocol_group": "P3b_multiview",
+      "is_single": false,
+      "oracle_y_count": 3,
+      "copy_y1_metrics": {
+        "psnr": 11.0355,
+        "lpips_alex": 0.62829,
+        "dists": 0.27371
+      },
+      "target_img": "demo_assets/images/val_dtu_mvs_0_x.webp",
+      "oracle_imgs": [
+        "demo_assets/images/val_dtu_mvs_0_y0.webp",
+        "demo_assets/images/val_dtu_mvs_0_y1.webp",
+        "demo_assets/images/val_dtu_mvs_0_y2.webp"
+      ]
+    },
+    {
+      "label": "验证集 · 车载双目街景 (P4 Stereo)",
+      "sample_id": "val_city_frankfurt_000000_022797",
+      "source_dataset": "cityscapes",
+      "protocol_group": "P4_stereo",
+      "is_single": false,
+      "oracle_y_count": 1,
+      "copy_y1_metrics": {
+        "psnr": 18.2619,
+        "lpips_alex": 0.15804,
+        "dists": 0.07168
+      },
+      "target_img": "demo_assets/images/val_cityscapes_0_x.webp",
+      "oracle_imgs": [
+        "demo_assets/images/val_cityscapes_0_y0.webp"
+      ]
+    }
+  ],
+  "test_samples": [
+    {
+      "label": "域内测试 · 高清自然单图 (DIV2K)",
+      "sample_id": "div2k_val_0833",
+      "source_dataset": "div2k",
+      "protocol_group": "P1_P2_single_retrieval",
+      "is_single": true,
+      "oracle_y_count": 0,
+      "copy_y1_metrics": null,
+      "target_img": "demo_assets/images/test_div2k_0_x.webp",
+      "oracle_imgs": []
+    },
+    {
+      "label": "域内测试 · 高清自然单图 (DIV2K)",
+      "sample_id": "div2k_val_0866",
+      "source_dataset": "div2k",
+      "protocol_group": "P1_P2_single_retrieval",
+      "is_single": true,
+      "oracle_y_count": 0,
+      "copy_y1_metrics": null,
+      "target_img": "demo_assets/images/test_div2k_1_x.webp",
+      "oracle_imgs": []
+    },
+    {
+      "label": "域内测试 · 经典压缩基准 (Kodak)",
+      "sample_id": "kodak_kodim08",
+      "source_dataset": "kodak",
+      "protocol_group": "P1_P2_single_retrieval",
+      "is_single": true,
+      "oracle_y_count": 0,
+      "copy_y1_metrics": null,
+      "target_img": "demo_assets/images/test_kodak_0_x.webp",
+      "oracle_imgs": []
+    },
+    {
+      "label": "域内测试 · 经典压缩基准 (Kodak)",
+      "sample_id": "kodak_kodim16",
+      "source_dataset": "kodak",
+      "protocol_group": "P1_P2_single_retrieval",
+      "is_single": true,
+      "oracle_y_count": 0,
+      "copy_y1_metrics": null,
+      "target_img": "demo_assets/images/test_kodak_1_x.webp",
+      "oracle_imgs": []
+    },
+    {
+      "label": "域内测试 · 连拍多图 (HDR+ Subset)",
+      "sample_id": "hdrplus_subset_0919_20150906_192348_560_payload_N005",
+      "source_dataset": "hdrplus_subset",
+      "protocol_group": "P3a_burst",
+      "is_single": false,
+      "oracle_y_count": 3,
+      "copy_y1_metrics": {
+        "psnr": 38.4674,
+        "lpips_alex": 0.00702,
+        "dists": 0.0078
+      },
+      "target_img": "demo_assets/images/test_hdrplus_subset_0_x.webp",
+      "oracle_imgs": [
+        "demo_assets/images/test_hdrplus_subset_0_y0.webp",
+        "demo_assets/images/test_hdrplus_subset_0_y1.webp",
+        "demo_assets/images/test_hdrplus_subset_0_y2.webp"
+      ]
+    },
+    {
+      "label": "域内测试 · 多视角多图 (DTU MVS)",
+      "sample_id": "dtu_test_scan12_g04_rect_039_4_r5000",
+      "source_dataset": "dtu_mvs",
+      "protocol_group": "P3b_multiview",
+      "is_single": false,
+      "oracle_y_count": 3,
+      "copy_y1_metrics": {
+        "psnr": 13.6384,
+        "lpips_alex": 0.50042,
+        "dists": 0.23228
+      },
+      "target_img": "demo_assets/images/test_dtu_mvs_0_x.webp",
+      "oracle_imgs": [
+        "demo_assets/images/test_dtu_mvs_0_y0.webp",
+        "demo_assets/images/test_dtu_mvs_0_y1.webp",
+        "demo_assets/images/test_dtu_mvs_0_y2.webp"
+      ]
+    }
+  ],
+  "ood_samples": [
+    {
+      "label": "OOD 跨库 · 室内外多视角 (ETH3D)",
+      "sample_id": "eth3d_lecture_room_g05_DSC_0920",
+      "source_dataset": "eth3d_test",
+      "protocol_group": "P3b_ood_multiview",
+      "is_single": false,
+      "oracle_y_count": 3,
+      "copy_y1_metrics": {
+        "psnr": 9.9456,
+        "lpips_alex": 0.75173,
+        "dists": 0.30635
+      },
+      "target_img": "demo_assets/images/ood_eth3d_test_0_x.webp",
+      "oracle_imgs": [
+        "demo_assets/images/ood_eth3d_test_0_y0.webp",
+        "demo_assets/images/ood_eth3d_test_0_y1.webp",
+        "demo_assets/images/ood_eth3d_test_0_y2.webp"
+      ]
+    },
+    {
+      "label": "OOD 跨库 · 自动驾驶双目 (KITTI Stereo 2015)",
+      "sample_id": "kitti_stereo_000099_10",
+      "source_dataset": "kitti_stereo_2015",
+      "protocol_group": "P4_stereo",
+      "is_single": false,
+      "oracle_y_count": 1,
+      "copy_y1_metrics": {
+        "psnr": 16.3172,
+        "lpips_alex": 0.25876,
+        "dists": 0.09541
+      },
+      "target_img": "demo_assets/images/ood_kitti_stereo_2015_0_x.webp",
+      "oracle_imgs": [
+        "demo_assets/images/ood_kitti_stereo_2015_0_y0.webp"
+      ]
+    },
+    {
+      "label": "OOD 跨城 · 城市双目 (Cityscapes OOD)",
+      "sample_id": "city_test_berlin_000099_000019",
+      "source_dataset": "cityscapes",
+      "protocol_group": "P4_stereo",
+      "is_single": false,
+      "oracle_y_count": 1,
+      "copy_y1_metrics": {
+        "psnr": 21.407,
+        "lpips_alex": 0.16239,
+        "dists": 0.04859
+      },
+      "target_img": "demo_assets/images/ood_cityscapes_0_x.webp",
+      "oracle_imgs": [
+        "demo_assets/images/ood_cityscapes_0_y0.webp"
+      ]
+    },
+    {
+      "label": "OOD 跨库 · 室内近景双目 (InStereo2K)",
+      "sample_id": "instereo2k_001000",
+      "source_dataset": "instereo2k",
+      "protocol_group": "P4_stereo",
+      "is_single": false,
+      "oracle_y_count": 1,
+      "copy_y1_metrics": {
+        "psnr": 11.6455,
+        "lpips_alex": 0.50969,
+        "dists": 0.10245
+      },
+      "target_img": "demo_assets/images/ood_instereo2k_0_x.webp",
+      "oracle_imgs": [
+        "demo_assets/images/ood_instereo2k_0_y0.webp"
+      ]
+    }
+  ],
+  "train_samples": [
+    {
+      "label": "训练集 · DTU 多视角实体 (17 实体 / 6,664 图)",
+      "entity_id": "dtu_scan20",
+      "source_dataset": "dtu_mvs",
+      "role_group": "multiview",
+      "total_imgs_in_entity": 392,
+      "imgs": [
+        "demo_assets/images/train_dtu_mvs_0.webp",
+        "demo_assets/images/train_dtu_mvs_1.webp",
+        "demo_assets/images/train_dtu_mvs_2.webp"
+      ]
+    },
+    {
+      "label": "训练集 · Cityscapes 双目对 (2,975 对 / 5,950 图)",
+      "entity_id": "city_dusseldorf",
+      "source_dataset": "cityscapes",
+      "role_group": "stereo",
+      "total_imgs_in_entity": 2,
+      "imgs": [
+        "demo_assets/images/train_cityscapes_0.webp",
+        "demo_assets/images/train_cityscapes_1.webp"
+      ]
+    },
+    {
+      "label": "训练集 · HDR+ 连拍组 (139 组 / 1,099 图)",
+      "entity_id": "hdrplus_0155_20161002_145145_822",
+      "source_dataset": "hdrplus_full",
+      "role_group": "burst",
+      "total_imgs_in_entity": 3,
+      "imgs": [
+        "demo_assets/images/train_hdrplus_full_0.webp",
+        "demo_assets/images/train_hdrplus_full_1.webp",
+        "demo_assets/images/train_hdrplus_full_2.webp"
+      ]
+    },
+    {
+      "label": "训练集 · Flickr2K 单图 (2,144 图)",
+      "entity_id": "flickr2k_000726",
+      "source_dataset": "flickr2k",
+      "role_group": "single",
+      "total_imgs_in_entity": 1,
+      "imgs": [
+        "demo_assets/images/train_flickr2k_0.webp"
+      ]
+    },
+    {
+      "label": "训练集 · DIV2K 单图 (800 图)",
+      "entity_id": "div2k_train_0267",
+      "source_dataset": "div2k",
+      "role_group": "single",
+      "total_imgs_in_entity": 1,
+      "imgs": [
+        "demo_assets/images/train_div2k_0.webp"
+      ]
+    }
+  ],
+  "gallery_samples": [
+    {
+      "gallery_id": "gal_000010",
+      "pool_type": "open_public",
+      "pool_label": "公共云端干扰库 (open_public)",
+      "faiss_idx": 10,
+      "img": "demo_assets/images/gal_pub_0.webp"
+    },
+    {
+      "gallery_id": "gal_000450",
+      "pool_type": "open_public",
+      "pool_label": "公共云端干扰库 (open_public)",
+      "faiss_idx": 450,
+      "img": "demo_assets/images/gal_pub_1.webp"
+    },
+    {
+      "gallery_id": "gal_001200",
+      "pool_type": "open_public",
+      "pool_label": "公共云端干扰库 (open_public)",
+      "faiss_idx": 1200,
+      "img": "demo_assets/images/gal_pub_2.webp"
+    },
+    {
+      "gallery_id": "gal_002600",
+      "pool_type": "open_public",
+      "pool_label": "公共云端干扰库 (open_public)",
+      "faiss_idx": 2600,
+      "img": "demo_assets/images/gal_pub_3.webp"
+    },
+    {
+      "gallery_id": "gal_003310",
+      "pool_type": "non_target_stock_frame",
+      "pool_label": "非目标存量参考帧 (dtu)",
+      "faiss_idx": 3310,
+      "img": "demo_assets/images/gal_stock_0.webp"
+    },
+    {
+      "gallery_id": "gal_004190",
+      "pool_type": "non_target_stock_frame",
+      "pool_label": "非目标存量参考帧 (cityscapes)",
+      "faiss_idx": 4190,
+      "img": "demo_assets/images/gal_stock_1.webp"
+    }
+  ],
+  "tiling_samples": [
+    {
+      "sample_id": "tiling_div2k_val_10_0858",
+      "source_dataset": "div2k_val",
+      "orig_hw": [
+        1356,
+        2040
+      ],
+      "img": "demo_assets/images/tiling_div2k_val.webp"
+    },
+    {
+      "sample_id": "tiling_eth3d_test_10_DSC_1776",
+      "source_dataset": "eth3d_test",
+      "orig_hw": [
+        4044,
+        6080
+      ],
+      "img": "demo_assets/images/tiling_eth3d_test.webp"
+    }
+  ]
+}
