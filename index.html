@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud-DIC 数据集全景与模拟云库构建汇报</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent-sky: #0284c7;
+      --accent-green: #16a34a;
+      --accent-amber: #d97706;
+      --accent-purple: #7c3aed;
+      --accent-orange: #ea580c;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 55%, #1d4ed8 100%);
+      color: #f8fafc;
+      padding: 28px 32px;
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .hero p {
+      margin: 0;
+      font-size: 0.98rem;
+      color: #dbeafe;
+      max-width: 1020px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 0.82rem; color: var(--subtle); font-weight: 600; }
+    .kpi-value { font-size: 1.55rem; font-weight: 700; color: var(--text); margin: 4px 0; line-height: 1.2; }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 22px;
+      padding-bottom: 8px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .tab-btn:hover { border-color: #93c5fd; color: var(--primary); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+    }
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.22rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h3 { margin: 16px 0 10px; font-size: 1.04rem; color: var(--text); }
+    .muted { color: var(--muted); font-size: 0.92rem; }
+    .callout {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 14px 0;
+      font-size: 0.91rem;
+      color: #1e3a8a;
+    }
+    .callout ul { margin: 6px 0 0 18px; padding: 0; }
+    .callout li { margin-bottom: 4px; }
+
+    .table-wrap { overflow-x: auto; margin: 12px 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: var(--surface);
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      color: #1e293b;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tr:hover td { background: #f8fafc; }
+    .num { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 18px;
+    }
+    .bar-row { margin-bottom: 12px; }
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+    .bar-track {
+      height: 16px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+    .bar-fill { height: 100%; transition: width 0.35s ease; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+    .badge-single { background: #fef3c7; color: #92400e; }
+    .badge-multi { background: #dcfce7; color: #166534; }
+    .badge-pass { background: #dcfce7; color: #15803d; border-radius: 6px; }
+    .badge-pool { background: #e0f2fe; color: #075985; }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+    .pill-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .sample-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      background: #fcfdff;
+    }
+    .sample-meta {
+      font-size: 0.83rem;
+      color: var(--subtle);
+      margin: 4px 0 12px;
+    }
+    .img-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .img-tile {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: zoom-in;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .img-tile:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08); }
+    .img-tile img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+      background: #e2e8f0;
+    }
+    .img-cap {
+      padding: 8px 10px;
+      font-size: 0.79rem;
+      color: #334155;
+      border-top: 1px solid #f1f5f9;
+      word-break: break-all;
+    }
+
+    .step-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent-sky);
+      border-radius: 10px;
+      padding: 13px 16px;
+      margin-bottom: 12px;
+    }
+    .step-title { font-weight: 700; color: #0f172a; font-size: 0.95rem; margin-bottom: 4px; }
+    .step-desc { margin: 0; font-size: 0.88rem; color: #334155; }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.84);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      z-index: 9999;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: min(92vw, 760px);
+      max-height: 78vh;
+      border-radius: 10px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+    }
+    .lightbox-cap {
+      color: #f8fafc;
+      margin-top: 12px;
+      font-size: 0.92rem;
+      text-align: center;
+    }
+    footer {
+      text-align: center;
+      color: var(--subtle);
+      font-size: 0.82rem;
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <h1>☁️ Cloud-DIC 数据集全景与模拟云库构建汇报</h1>
+      <p>
+        面向分布式云端图像压缩（SD3.5 双层 ρ-耦合矫正流）的多场景基准数据集：
+        全量 <b>29,960 张</b>经零泄漏静态审计的无损 PNG，覆盖 <b>9 个公开数据集</b>、<b>单图 / 连拍 / 多视角 / 双目</b>四大相关性场景，
+        并配套 <b>4,643 张 DINOv2 + FAISS HNSW 模拟云端检索库</b>（点击任意示例图片可放大查看）。
+      </p>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi-card" style="border-top-color:#2563eb;">
+        <div class="kpi-label">全库审计 PNG 总数</div>
+        <div class="kpi-value">29,960 张</div>
+        <div class="kpi-sub">统一 384×384 规范 · 坏图 0</div>
+      </div>
+      <div class="kpi-card" style="border-top-color:#0284c7;">
+        <div class="kpi-label">训练集 (Train)</div>
+        <div class="kpi-value">16,657 张</div>
+        <div class="kpi-sub">6,075 实体 (2,944 单 + 3,131 多)</div>
+      </div>
+      <div class="kpi-card" style="border-top-color:#16a34a;">
+        <div class="kpi-label">验证集 (Val)</div>
+        <div class="kpi-value">251 目标图</div>
+        <div class="kpi-sub">100 单图 + 151 多图 (盘共 3,168)</div>
+      </div>
+      <div class="kpi-card" style="border-top-color:#7c3aed;">
+        <div class="kpi-label">测试集 (域内 + OOD)</div>
+        <div class="kpi-value">786 目标图</div>
+        <div class="kpi-sub">域内 264 + OOD 522 (+40 拼图)</div>
+      </div>
+      <div class="kpi-card" style="border-top-color:#ea580c;">
+        <div class="kpi-label">模拟云库 (FAISS HNSW)</div>
+        <div class="kpi-value">4,643 张</div>
+        <div class="kpi-sub">3,290 公共干扰 + 1,353 存量帧</div>
+      </div>
+    </section>
+
+    <nav class="tabs" id="main-tabs">
+      <button class="tab-btn active" data-tab="overview">📊 全景总览与划分</button>
+      <button class="tab-btn" data-tab="val251">🎯 验证集 251 张深度拆解</button>
+      <button class="tab-btn" data-tab="scenarios">🖼️ 训练 / 测试全场景图库</button>
+      <button class="tab-btn" data-tab="gallery">☁️ 模拟云库构建流程</button>
+      <button class="tab-btn" data-tab="audit">📈 相关性梯度与零泄漏审计</button>
+    </nav>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section class="tab-panel active" id="tab-overview">
+      <div class="card">
+        <h2>1. 数据集六大划分全景对照表</h2>
+        <p class="muted">数据集 profile 为 <code>expanded_paper_scale_clean</code>，所有主流程图像统一为 <code>384×384</code> 无损 PNG，另设 40 张 <code>1024×1024</code> 高分拼图压力测试集。</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>划分名称</th>
+                <th>磁盘总 PNG</th>
+                <th>Manifest 目标/记录数</th>
+                <th>单图数</th>
+                <th>多图数</th>
+                <th>包含数据源</th>
+                <th>用途与隔离边界</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>训练集 (train)</b></td>
+                <td class="num">16,657</td>
+                <td>6,075 实体 (16,657 图)</td>
+                <td>2,944 实体 (2,944 图)</td>
+                <td>3,131 实体 (13,713 图)</td>
+                <td>DTU (6,664), Cityscapes (5,950), Flickr2K (2,144), HDR+ (1,099), DIV2K (800)</td>
+                <td>模型训练与交叉拟合，与验证/测试实体零重叠</td>
+              </tr>
+              <tr>
+                <td><b>验证集 (val)</b></td>
+                <td class="num">3,168</td>
+                <td><b>251 目标图 target_x</b></td>
+                <td><b>100 (39.8%)</b></td>
+                <td><b>151 (60.2%)</b></td>
+                <td>Cityscapes (100), Flickr2K (100), DTU (30), HDR+ (21)</td>
+                <td>调参、早停、阈值标定与各阶段消融验证</td>
+              </tr>
+              <tr>
+                <td><b>域内测试 (test_indomain)</b></td>
+                <td class="num">5,501</td>
+                <td><b>264 目标图 target_x</b></td>
+                <td>124 (47.0%)</td>
+                <td>140 (53.0%)</td>
+                <td>DIV2K (100), HDR+ (80), DTU (60), Kodak (24)</td>
+                <td>论文主实验域内 RD 曲线与经典基准对比</td>
+              </tr>
+              <tr>
+                <td><b>跨库 OOD (test_ood)</b></td>
+                <td class="num">1,344</td>
+                <td><b>522 目标图 target_x</b></td>
+                <td>0 (0.0%)</td>
+                <td>522 (100.0%)</td>
+                <td>KITTI Stereo (200), Cityscapes OOD (200), ETH3D (72), InStereo2K (50)</td>
+                <td>跨传感器、跨城市、跨视差泛化能力评估</td>
+              </tr>
+              <tr>
+                <td><b>模拟云库 (gallery)</b></td>
+                <td class="num">3,290 (public)</td>
+                <td><b>4,643 入库索引</b></td>
+                <td>3,290 公共干扰图</td>
+                <td>1,353 非目标存量帧</td>
+                <td>清洗后公开干扰图 + 域内/OOD 非目标帧</td>
+                <td>DINOv2 + FAISS HNSW 模拟云端真实检索底库</td>
+              </tr>
+              <tr>
+                <td><b>高分拼图 (tiling_1024)</b></td>
+                <td class="num">40</td>
+                <td>40 张 (1024×1024)</td>
+                <td>40</td>
+                <td>0</td>
+                <td>DIV2K Val (20), ETH3D Test (20)</td>
+                <td>大图分块编解码与边界拼接一致性压力测试</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <b>汇报高频问题解答：为什么 <code>png_pool/val</code> 磁盘上有 3,168 张图，而验证集目标图是 251 张？</b>
+          <ul>
+            <li>验证目录里的 <b>DTU</b> 有 2,352 张 PNG，是因为同一物体拍摄了几十个视角/光照；如果全部拿来算验证分，单一物体集将淹没其它场景并造成同实体刷分。</li>
+            <li>因此 <code>val_manifest.json</code> 严格按场景抽样 <b>251 张待测目标图 <code>target_x</code></b>（Cityscapes 100 + Flickr2K 100 + DTU 30 + HDR+ 21），文件夹内其余 <b>2,917 张</b>留作配对参考帧 <code>oracle_y_paths</code>。</li>
+            <li>阶段 1A 为纯单图编码器，严禁偷看参考图，因此只评测这 251 张 <code>target_x</code>；后续阶段 1B 与阶段 2 才会联合调用配对参考图与 4,643 张模拟云库。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h2>2. 三大评估集：单图 vs 多图结构对比</h2>
+          <div class="bar-row">
+            <div class="bar-head"><span><b>验证集 Val (251)</b></span><span>单图 100 (39.8%) · 多图 151 (60.2%)</span></div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:39.8%;background:#f59e0b;" title="单图 100"></div>
+              <div class="bar-fill" style="width:60.2%;background:#2563eb;" title="多图 151"></div>
+            </div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-head"><span><b>域内测试 Test (264)</b></span><span>单图 124 (47.0%) · 多图 140 (53.0%)</span></div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:47.0%;background:#f59e0b;" title="单图 124"></div>
+              <div class="bar-fill" style="width:53.0%;background:#2563eb;" title="多图 140"></div>
+            </div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-head"><span><b>跨库 OOD (522)</b></span><span>单图 0 (0.0%) · 多图 522 (100.0%)</span></div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:100%;background:#2563eb;" title="多图 522"></div>
+            </div>
+          </div>
+          <p class="muted" style="margin-top:14px;">
+            <span class="badge badge-single">橙色：单图 (oracle_y = 0)</span> &nbsp;
+            <span class="badge badge-multi" style="background:#dbeafe;color:#1e40af;">蓝色：多图 (oracle_y ≥ 1)</span>
+          </p>
+        </div>
+
+        <div class="card">
+          <h2>3. 训练集 16,657 张图像按场景分布</h2>
+          <div class="bar-row">
+            <div class="bar-head"><span>DTU MVS (多图 · 17 实体)</span><span class="num">6,664 张 (40.0%)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:100%;background:#2563eb;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-head"><span>Cityscapes (多图 · 2,975 双目对)</span><span class="num">5,950 张 (35.7%)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:89.3%;background:#0284c7;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-head"><span>Flickr2K (单图 · 2,144 实体)</span><span class="num">2,144 张 (12.9%)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:32.2%;background:#f59e0b;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-head"><span>HDR+ Full (多图 · 139 连拍组)</span><span class="num">1,099 张 (6.6%)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:16.5%;background:#16a34a;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-head"><span>DIV2K (单图 · 800 实体)</span><span class="num">800 张 (4.8%)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:12.0%;background:#d97706;"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: VAL 251 -->
+    <section class="tab-panel" id="tab-val251">
+      <div class="card">
+        <h2>验证集 251 张精确拆解：100 张单图 + 151 张多图</h2>
+        <p class="muted"><code>val_manifest.json</code> 完整覆盖 4 类协议组，精确回答“251 张里多少单图、哪些多图、各是什么场景”：</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>协议组 (protocol_group)</th>
+                <th>来源数据集</th>
+                <th>单图 / 多图</th>
+                <th>target_x 数量</th>
+                <th>占比</th>
+                <th>oracle_y 帧数</th>
+                <th>磁盘 val 总图</th>
+                <th>场景特征与评估作用</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>P1_P2_single_retrieval</code></td>
+                <td><b>Flickr2K</b></td>
+                <td><span class="badge badge-single">单图 Single</span></td>
+                <td class="num">100</td>
+                <td class="num">39.8%</td>
+                <td>0</td>
+                <td class="num">450</td>
+                <td>多样自然/人文单图，无同场景参考；验证单图压缩及零相关防误触发能力</td>
+              </tr>
+              <tr>
+                <td><code>P4_stereo</code></td>
+                <td><b>Cityscapes</b></td>
+                <td><span class="badge badge-multi">多图 Multi</span></td>
+                <td class="num">100</td>
+                <td class="num">39.8%</td>
+                <td>1 (固定左/右目)</td>
+                <td class="num">200</td>
+                <td>车载前视双目街景，中等水平视差；模拟车联网/道路监控双目协同</td>
+              </tr>
+              <tr>
+                <td><code>P3b_multiview</code></td>
+                <td><b>DTU MVS</b></td>
+                <td><span class="badge badge-multi">多图 Multi</span></td>
+                <td class="num">30</td>
+                <td class="num">12.0%</td>
+                <td>3 (固定 3 视角)</td>
+                <td class="num">2,352</td>
+                <td>多视角/多光照物体拍摄，大视差与遮挡明显；检验强几何变化鲁棒性</td>
+              </tr>
+              <tr>
+                <td><code>P3a_burst</code></td>
+                <td><b>HDR+ Full</b></td>
+                <td><span class="badge badge-multi">多图 Multi</span></td>
+                <td class="num">21</td>
+                <td class="num">8.4%</td>
+                <td>1 ~ 3 (均值 2.8)</td>
+                <td class="num">166</td>
+                <td>手机手持连拍，微小抖动与曝光差异；代表极高相关性的云端历史帧</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>验证集真实样本示例（target_x 与配对参考帧 oracle_y）</h3>
+        <div class="filter-bar" id="val-filter">
+          <button class="pill-btn active" data-filter="all">全部 4 类场景</button>
+          <button class="pill-btn" data-filter="single">仅看单图 (Flickr2K · 100 张)</button>
+          <button class="pill-btn" data-filter="multi">仅看多图 (Cityscapes / DTU / HDR+ · 151 张)</button>
+        </div>
+        <div id="val-samples-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ALL SCENARIOS -->
+    <section class="tab-panel" id="tab-scenarios">
+      <div class="card">
+        <h2>训练 / 域内测试 / OOD 跨库测试 / 1024 拼图全场景真实图库</h2>
+        <div class="filter-bar" id="scenario-switch">
+          <button class="pill-btn active" data-sec="test">域内测试 Test (264)</button>
+          <button class="pill-btn" data-sec="ood">跨库 OOD 测试 (522)</button>
+          <button class="pill-btn" data-sec="train">训练集 Train (16,657)</button>
+          <button class="pill-btn" data-sec="tiling">高分拼图 Tiling (40)</button>
+        </div>
+        <div id="scenario-desc" class="callout"></div>
+        <div id="scenario-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CLOUD GALLERY -->
+    <section class="tab-panel" id="tab-gallery">
+      <div class="card">
+        <h2>模拟云库（Simulated Cloud Gallery）5 步构建流程</h2>
+        <p class="muted">面向真实云端“历史相关照片 + 大量无关公共图像混杂”的环境，按以下 5 步构建零泄漏、可复现的 <b>4,643 张模拟云库 + FAISS HNSW 索引</b>：</p>
+        <div class="step-card">
+          <div class="step-title">Step 1 · 双源图像池汇集（公开干扰池 + 非目标存量帧）</div>
+          <p class="step-desc">混合两类图像：一是 <code>open_public</code> 公共云端干扰候选（<b>3,291 张</b>），模拟真实云端大量无关照片的检索干扰；二是域内与 OOD 多图测试场景的 <code>non_target_stock_frame</code> 非目标存量参考帧（<b>1,353 张</b>，严禁包含任何 <code>target_x</code> 目标图本身）。</p>
+        </div>
+        <div class="step-card">
+          <div class="step-title">Step 2 · 双重近重复防泄漏清洗（DINOv2 Cosine &gt; 0.92 &amp; pHash ≤ 6）</div>
+          <p class="step-desc">对 3,291 张公共候选图与测试目标图做语义+像素两级扫描：语义级 <b>DINOv2 余弦相似度 (&gt;0.92)</b> + 像素级 <b>pHash 汉明距离 (≤6)</b>。实测精准捕获并剔除 <b>1 对</b>跨集近重复（<code>flickr2k/002470.png</code> vs <code>flickr2k/002315.png</code>，DINOv2 余弦 <code>0.9248</code>），最终保留 <b>3,290 + 1,353 = 4,643 张</b>入库。</p>
+        </div>
+        <div class="step-card">
+          <div class="step-title">Step 3 · 四重静态零泄漏审计（Entity / Path / MD5 / RGB SHA-256）</div>
+          <p class="step-desc">全自动审计核验：<code>train / val / test_indomain / test_ood</code> 跨划分 Entity ID 碰撞 = <b>0</b>、MD5 碰撞 = <b>0</b>、RGB SHA-256 碰撞 = <b>0</b>；云库目标图/标签泄漏 = <b>0</b>；全库 29,960 张 PNG 完好率 <b>100%</b>。</p>
+        </div>
+        <div class="step-card">
+          <div class="step-title">Step 4 · DINOv2 768 维特征提取与 FAISS IndexHNSWFlat 建库</div>
+          <p class="step-desc">提取 4,643 张入库图的 <b>768 维 DINOv2 视觉特征</b>，构建 <code>faiss.IndexHNSWFlat</code> 近邻检索索引（<code>ntotal = 4,643</code>, <code>d = 768</code>, <code>efConstruction = 200</code>, <code>efSearch = 64</code>, <code>max_level = 2</code>，索引文件 <code>indices/gallery_hnsw.faiss</code> 体积 <code>14.8 MiB</code>），支持毫秒级 Top-K 检索。</p>
+        </div>
+        <div class="step-card">
+          <div class="step-title">Step 5 · 端云解码检索闭环与零泄漏退化保护</div>
+          <p class="step-desc">端侧仅传 <code>&lt; 0.1 bpp</code> 渐进码流 <code>B_r</code>；云端先解码出初始重建 <code>μ_X</code> 与不确定度 <code>σ_X</code>，再以 <code>μ_X</code> 检索 4,643 张模拟云库得到 Top-K 候选 <code>Y</code>，由阶段 1B 双层相关性估计器 <code>ρ = (ρ_global, ρ_map)</code> 门控：单图/干扰图自动关闭参考支路实现零泄漏退化，高相关图则注入云端边信息辅助 SD3.5 重建。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>模拟云库 4,643 张入库图精确构成</h2>
+        <div class="two-col">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>来源类别</th><th>子数据集</th><th>入库数</th><th>占比</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><span class="badge badge-single">open_public</span></td><td>gallery_public</td><td class="num">3,290</td><td class="num">70.9%</td></tr>
+                <tr><td><span class="badge badge-pool">stock_frame</span></td><td>test_indomain / hdrplus</td><td class="num">593</td><td class="num">12.8%</td></tr>
+                <tr><td><span class="badge badge-pool">stock_frame</span></td><td>test_ood / cityscapes</td><td class="num">200</td><td class="num">4.3%</td></tr>
+                <tr><td><span class="badge badge-pool">stock_frame</span></td><td>test_ood / kitti_stereo_2015</td><td class="num">200</td><td class="num">4.3%</td></tr>
+                <tr><td><span class="badge badge-pool">stock_frame</span></td><td>test_indomain / dtu</td><td class="num">180</td><td class="num">3.9%</td></tr>
+                <tr><td><span class="badge badge-pool">stock_frame</span></td><td>test_ood / eth3d</td><td class="num">130</td><td class="num">2.8%</td></tr>
+                <tr><td><span class="badge badge-pool">stock_frame</span></td><td>test_ood / instereo2k</td><td class="num">50</td><td class="num">1.1%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <div class="bar-row"><div class="bar-head"><span>公共云端干扰库 (open_public)</span><span class="num">3,290 (70.9%)</span></div><div class="bar-track"><div class="bar-fill" style="width:100%;background:#64748b;"></div></div></div>
+            <div class="bar-row"><div class="bar-head"><span>HDR+ 非目标存量帧</span><span class="num">593 (12.8%)</span></div><div class="bar-track"><div class="bar-fill" style="width:18.0%;background:#0284c7;"></div></div></div>
+            <div class="bar-row"><div class="bar-head"><span>Cityscapes OOD 存量帧</span><span class="num">200 (4.3%)</span></div><div class="bar-track"><div class="bar-fill" style="width:6.1%;background:#2563eb;"></div></div></div>
+            <div class="bar-row"><div class="bar-head"><span>KITTI Stereo 存量帧</span><span class="num">200 (4.3%)</span></div><div class="bar-track"><div class="bar-fill" style="width:6.1%;background:#2563eb;"></div></div></div>
+            <div class="bar-row"><div class="bar-head"><span>DTU MVS 存量帧</span><span class="num">180 (3.9%)</span></div><div class="bar-track"><div class="bar-fill" style="width:5.5%;background:#0ea5e9;"></div></div></div>
+            <div class="bar-row"><div class="bar-head"><span>ETH3D + InStereo2K 存量帧</span><span class="num">180 (3.9%)</span></div><div class="bar-track"><div class="bar-fill" style="width:5.5%;background:#38bdf8;"></div></div></div>
+          </div>
+        </div>
+
+        <h3>模拟云库真实入库图样（含 gallery_id 与 FAISS 索引编号）</h3>
+        <div class="img-grid" id="gallery-samples-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: AUDIT & GRADIENT -->
+    <section class="tab-panel" id="tab-audit">
+      <div class="card">
+        <h2>1. 六大多图场景天然相关性梯度（Copy-Y1 Baseline）</h2>
+        <p class="muted"><b>Copy-Y1</b> 指“直接将最优配对参考图 Y₁ 当作目标图 X 的重建结果”的质量基准，清晰呈现从<b>极强相关（32.54 dB）</b>到<b>大视差弱相关（9.18 dB）</b>再到<b>零相关单图</b>的完整谱系：</p>
+        <div class="two-col">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>场景数据集</th><th>样本数</th><th>Copy-Y1 PSNR</th><th>LPIPS ↓</th><th>DISTS ↓</th><th>相关性等级</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><b>HDR+ Subset (连拍)</b></td><td class="num">80</td><td class="num">32.54 dB</td><td class="num">0.0240</td><td class="num">0.0166</td><td>极强相关 (微小手抖)</td></tr>
+                <tr><td><b>Cityscapes (车载双目)</b></td><td class="num">200</td><td class="num">22.05 dB</td><td class="num">0.1398</td><td class="num">0.0552</td><td>强相关 (水平视差)</td></tr>
+                <tr><td><b>InStereo2K (室内双目)</b></td><td class="num">50</td><td class="num">15.97 dB</td><td class="num">0.3949</td><td class="num">0.1096</td><td>中等相关 (近景视差)</td></tr>
+                <tr><td><b>KITTI Stereo 2015</b></td><td class="num">200</td><td class="num">14.93 dB</td><td class="num">0.2739</td><td class="num">0.0988</td><td>中等相关 (高速基线)</td></tr>
+                <tr><td><b>ETH3D Test (多视角)</b></td><td class="num">72</td><td class="num">13.72 dB</td><td class="num">0.5914</td><td class="num">0.2578</td><td>弱相关 (跨视角几何)</td></tr>
+                <tr><td><b>DTU MVS (多视角)</b></td><td class="num">60</td><td class="num">9.18 dB</td><td class="num">0.5840</td><td class="num">0.2125</td><td>极弱对齐 (视角+光照)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <div class="bar-row"><div class="bar-head"><span>HDR+ Subset</span><span class="num">32.54 dB</span></div><div class="bar-track"><div class="bar-fill" style="width:100%;background:#1d4ed8;"></div></div></div>
+            <div class="bar-row"><div class="bar-head"><span>Cityscapes</span><span class="num">22.05 dB</span></div><div class="bar-track"><div class="bar-fill" style="width:67.8%;background:#2563eb;"></div></div></div>
+            <div class="bar-row"><div class="bar-head"><span>InStereo2K</span><span class="num">15.97 dB</span></div><div class="bar-track"><div class="bar-fill" style="width:49.1%;background:#3b82f6;"></div></div></div>
+            <div class="bar-row"><div class="bar-head"><span>KITTI Stereo 2015</span><span class="num">14.93 dB</span></div><div class="bar-track"><div class="bar-fill" style="width:45.9%;background:#60a5fa;"></div></div></div>
+            <div class="bar-row"><div class="bar-head"><span>ETH3D Test</span><span class="num">13.72 dB</span></div><div class="bar-track"><div class="bar-fill" style="width:42.2%;background:#93c5fd;"></div></div></div>
+            <div class="bar-row"><div class="bar-head"><span>DTU MVS</span><span class="num">9.18 dB</span></div><div class="bar-track"><div class="bar-fill" style="width:28.2%;background:#cbd5e1;"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. 数据集四大强制审计断言（AUDITED_CLEAN）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>审计断言</th><th>核验内容</th><th>状态</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>Assertion 1 · 零泄漏隔离</b></td><td>train / val / test_indomain / test_ood 间 Entity ID、MD5、RGB SHA-256 碰撞均 = 0；云库目标/标签泄漏 = 0</td><td><span class="badge badge-pass">PASS</span></td></tr>
+              <tr><td><b>Assertion 2 · 图像完整性</b></td><td>全量扫描 29,960 张 PNG 解码完整性与 384×384 分辨率规范，坏图数 = 0</td><td><span class="badge badge-pass">PASS</span></td></tr>
+              <tr><td><b>Assertion 3 · 双重近重复清洗</b></td><td>DINOv2 Cosine &gt; 0.92 + pHash ≤ 6 跨库去重，精准剔除 1 对近重复，残留碰撞 = 0</td><td><span class="badge badge-pass">PASS</span></td></tr>
+              <tr><td><b>Assertion 4 · 相关性梯度有效性</b></td><td>实测 Copy-Y1 严格满足 HDR+ (32.54 dB) &gt; Cityscapes (22.05 dB) &gt; ETH3D / DTU (13.72 / 9.18 dB)</td><td><span class="badge badge-pass">PASS</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Cloud-DIC Dataset &amp; Simulated Cloud Gallery Showcase · 静态单页汇报版 (GitHub Pages Ready)
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lightbox">
+    <img id="lightbox-img" src="" alt="" />
+    <div class="lightbox-cap" id="lightbox-cap"></div>
+  </div>
+
+  <script id="showcase-data" type="application/json">{"val_samples": [{"label": "验证集 · 单图自然场景 (P1/P2)", "sample_id": "val_flickr2k_002345", "source_dataset": "flickr2k", "protocol_group": "P1_P2_single_retrieval", "is_single": true, "oracle_y_count": 0, "copy_y1_metrics": null, "target_img": "demo_assets/images/val_flickr2k_0_x.webp", "oracle_imgs": []}, {"label": "验证集 · 单图自然场景 (P1/P2)", "sample_id": "val_flickr2k_002504", "source_dataset": "flickr2k", "protocol_group": "P1_P2_single_retrieval", "is_single": true, "oracle_y_count": 0, "copy_y1_metrics": null, "target_img": "demo_assets/images/val_flickr2k_1_x.webp", "oracle_imgs": []}, {"label": "验证集 · 连拍多图 (P3a Burst)", "sample_id": "val_hdrplus_1125_20151227_131916_499_payload_N001", "source_dataset": "hdrplus_full", "protocol_group": "P3a_burst", "is_single": false, "oracle_y_count": 1, "copy_y1_metrics": {"psnr": 46.7183, "lpips_alex": 0.00179, "dists": 0.00247}, "target_img": "demo_assets/images/val_hdrplus_full_0_x.webp", "oracle_imgs": ["demo_assets/images/val_hdrplus_full_0_y0.webp"]}, {"label": "验证集 · 多视角物体 (P3b Multi-view)", "sample_id": "val_dtu_scan17_g04_rect_039_4_r5000", "source_dataset": "dtu_mvs", "protocol_group": "P3b_multiview", "is_single": false, "oracle_y_count": 3, "copy_y1_metrics": {"psnr": 11.0355, "lpips_alex": 0.62829, "dists": 0.27371}, "target_img": "demo_assets/images/val_dtu_mvs_0_x.webp", "oracle_imgs": ["demo_assets/images/val_dtu_mvs_0_y0.webp", "demo_assets/images/val_dtu_mvs_0_y1.webp", "demo_assets/images/val_dtu_mvs_0_y2.webp"]}, {"label": "验证集 · 车载双目街景 (P4 Stereo)", "sample_id": "val_city_frankfurt_000000_022797", "source_dataset": "cityscapes", "protocol_group": "P4_stereo", "is_single": false, "oracle_y_count": 1, "copy_y1_metrics": {"psnr": 18.2619, "lpips_alex": 0.15804, "dists": 0.07168}, "target_img": "demo_assets/images/val_cityscapes_0_x.webp", "oracle_imgs": ["demo_assets/images/val_cityscapes_0_y0.webp"]}], "test_samples": [{"label": "域内测试 · 高清自然单图 (DIV2K)", "sample_id": "div2k_val_0833", "source_dataset": "div2k", "protocol_group": "P1_P2_single_retrieval", "is_single": true, "oracle_y_count": 0, "copy_y1_metrics": null, "target_img": "demo_assets/images/test_div2k_0_x.webp", "oracle_imgs": []}, {"label": "域内测试 · 高清自然单图 (DIV2K)", "sample_id": "div2k_val_0866", "source_dataset": "div2k", "protocol_group": "P1_P2_single_retrieval", "is_single": true, "oracle_y_count": 0, "copy_y1_metrics": null, "target_img": "demo_assets/images/test_div2k_1_x.webp", "oracle_imgs": []}, {"label": "域内测试 · 经典压缩基准 (Kodak)", "sample_id": "kodak_kodim08", "source_dataset": "kodak", "protocol_group": "P1_P2_single_retrieval", "is_single": true, "oracle_y_count": 0, "copy_y1_metrics": null, "target_img": "demo_assets/images/test_kodak_0_x.webp", "oracle_imgs": []}, {"label": "域内测试 · 经典压缩基准 (Kodak)", "sample_id": "kodak_kodim16", "source_dataset": "kodak", "protocol_group": "P1_P2_single_retrieval", "is_single": true, "oracle_y_count": 0, "copy_y1_metrics": null, "target_img": "demo_assets/images/test_kodak_1_x.webp", "oracle_imgs": []}, {"label": "域内测试 · 连拍多图 (HDR+ Subset)", "sample_id": "hdrplus_subset_0919_20150906_192348_560_payload_N005", "source_dataset": "hdrplus_subset", "protocol_group": "P3a_burst", "is_single": false, "oracle_y_count": 3, "copy_y1_metrics": {"psnr": 38.4674, "lpips_alex": 0.00702, "dists": 0.0078}, "target_img": "demo_assets/images/test_hdrplus_subset_0_x.webp", "oracle_imgs": ["demo_assets/images/test_hdrplus_subset_0_y0.webp", "demo_assets/images/test_hdrplus_subset_0_y1.webp", "demo_assets/images/test_hdrplus_subset_0_y2.webp"]}, {"label": "域内测试 · 多视角多图 (DTU MVS)", "sample_id": "dtu_test_scan12_g04_rect_039_4_r5000", "source_dataset": "dtu_mvs", "protocol_group": "P3b_multiview", "is_single": false, "oracle_y_count": 3, "copy_y1_metrics": {"psnr": 13.6384, "lpips_alex": 0.50042, "dists": 0.23228}, "target_img": "demo_assets/images/test_dtu_mvs_0_x.webp", "oracle_imgs": ["demo_assets/images/test_dtu_mvs_0_y0.webp", "demo_assets/images/test_dtu_mvs_0_y1.webp", "demo_assets/images/test_dtu_mvs_0_y2.webp"]}], "ood_samples": [{"label": "OOD 跨库 · 室内外多视角 (ETH3D)", "sample_id": "eth3d_lecture_room_g05_DSC_0920", "source_dataset": "eth3d_test", "protocol_group": "P3b_ood_multiview", "is_single": false, "oracle_y_count": 3, "copy_y1_metrics": {"psnr": 9.9456, "lpips_alex": 0.75173, "dists": 0.30635}, "target_img": "demo_assets/images/ood_eth3d_test_0_x.webp", "oracle_imgs": ["demo_assets/images/ood_eth3d_test_0_y0.webp", "demo_assets/images/ood_eth3d_test_0_y1.webp", "demo_assets/images/ood_eth3d_test_0_y2.webp"]}, {"label": "OOD 跨库 · 自动驾驶双目 (KITTI Stereo 2015)", "sample_id": "kitti_stereo_000099_10", "source_dataset": "kitti_stereo_2015", "protocol_group": "P4_stereo", "is_single": false, "oracle_y_count": 1, "copy_y1_metrics": {"psnr": 16.3172, "lpips_alex": 0.25876, "dists": 0.09541}, "target_img": "demo_assets/images/ood_kitti_stereo_2015_0_x.webp", "oracle_imgs": ["demo_assets/images/ood_kitti_stereo_2015_0_y0.webp"]}, {"label": "OOD 跨城 · 城市双目 (Cityscapes OOD)", "sample_id": "city_test_berlin_000099_000019", "source_dataset": "cityscapes", "protocol_group": "P4_stereo", "is_single": false, "oracle_y_count": 1, "copy_y1_metrics": {"psnr": 21.407, "lpips_alex": 0.16239, "dists": 0.04859}, "target_img": "demo_assets/images/ood_cityscapes_0_x.webp", "oracle_imgs": ["demo_assets/images/ood_cityscapes_0_y0.webp"]}, {"label": "OOD 跨库 · 室内近景双目 (InStereo2K)", "sample_id": "instereo2k_001000", "source_dataset": "instereo2k", "protocol_group": "P4_stereo", "is_single": false, "oracle_y_count": 1, "copy_y1_metrics": {"psnr": 11.6455, "lpips_alex": 0.50969, "dists": 0.10245}, "target_img": "demo_assets/images/ood_instereo2k_0_x.webp", "oracle_imgs": ["demo_assets/images/ood_instereo2k_0_y0.webp"]}], "train_samples": [{"label": "训练集 · DTU 多视角实体 (17 实体 / 6,664 图)", "entity_id": "dtu_scan20", "source_dataset": "dtu_mvs", "role_group": "multiview", "total_imgs_in_entity": 392, "imgs": ["demo_assets/images/train_dtu_mvs_0.webp", "demo_assets/images/train_dtu_mvs_1.webp", "demo_assets/images/train_dtu_mvs_2.webp"]}, {"label": "训练集 · Cityscapes 双目对 (2,975 对 / 5,950 图)", "entity_id": "city_dusseldorf", "source_dataset": "cityscapes", "role_group": "stereo", "total_imgs_in_entity": 2, "imgs": ["demo_assets/images/train_cityscapes_0.webp", "demo_assets/images/train_cityscapes_1.webp"]}, {"label": "训练集 · HDR+ 连拍组 (139 组 / 1,099 图)", "entity_id": "hdrplus_0155_20161002_145145_822", "source_dataset": "hdrplus_full", "role_group": "burst", "total_imgs_in_entity": 3, "imgs": ["demo_assets/images/train_hdrplus_full_0.webp", "demo_assets/images/train_hdrplus_full_1.webp", "demo_assets/images/train_hdrplus_full_2.webp"]}, {"label": "训练集 · Flickr2K 单图 (2,144 图)", "entity_id": "flickr2k_000726", "source_dataset": "flickr2k", "role_group": "single", "total_imgs_in_entity": 1, "imgs": ["demo_assets/images/train_flickr2k_0.webp"]}, {"label": "训练集 · DIV2K 单图 (800 图)", "entity_id": "div2k_train_0267", "source_dataset": "div2k", "role_group": "single", "total_imgs_in_entity": 1, "imgs": ["demo_assets/images/train_div2k_0.webp"]}], "gallery_samples": [{"gallery_id": "gal_000010", "pool_type": "open_public", "pool_label": "公共云端干扰库 (open_public)", "faiss_idx": 10, "img": "demo_assets/images/gal_pub_0.webp"}, {"gallery_id": "gal_000450", "pool_type": "open_public", "pool_label": "公共云端干扰库 (open_public)", "faiss_idx": 450, "img": "demo_assets/images/gal_pub_1.webp"}, {"gallery_id": "gal_001200", "pool_type": "open_public", "pool_label": "公共云端干扰库 (open_public)", "faiss_idx": 1200, "img": "demo_assets/images/gal_pub_2.webp"}, {"gallery_id": "gal_002600", "pool_type": "open_public", "pool_label": "公共云端干扰库 (open_public)", "faiss_idx": 2600, "img": "demo_assets/images/gal_pub_3.webp"}, {"gallery_id": "gal_003310", "pool_type": "non_target_stock_frame", "pool_label": "非目标存量参考帧 (dtu)", "faiss_idx": 3310, "img": "demo_assets/images/gal_stock_0.webp"}, {"gallery_id": "gal_004190", "pool_type": "non_target_stock_frame", "pool_label": "非目标存量参考帧 (cityscapes)", "faiss_idx": 4190, "img": "demo_assets/images/gal_stock_1.webp"}], "tiling_samples": [{"sample_id": "tiling_div2k_val_10_0858", "source_dataset": "div2k_val", "orig_hw": [1356, 2040], "img": "demo_assets/images/tiling_div2k_val.webp"}, {"sample_id": "tiling_eth3d_test_10_DSC_1776", "source_dataset": "eth3d_test", "orig_hw": [4044, 6080], "img": "demo_assets/images/tiling_eth3d_test.webp"}]}</script>
+  <script>
+    const DATA = JSON.parse(document.getElementById("showcase-data").textContent);
+
+    // Lightbox
+    const lb = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lightbox-img");
+    const lbCap = document.getElementById("lightbox-cap");
+    function openLightbox(src, cap) {
+      lbImg.src = src;
+      lbCap.textContent = cap;
+      lb.classList.add("open");
+    }
+    lb.addEventListener("click", () => lb.classList.remove("open"));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") lb.classList.remove("open"); });
+
+    // Tabs
+    document.querySelectorAll("#main-tabs .tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#main-tabs .tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function imgTileHTML(src, cap) {
+      const safeCap = cap.replace(/"/g, "&quot;");
+      return `<div class="img-tile" onclick="openLightbox('${src}', '${safeCap.replace(/'/g, "\\'")}')">
+        <img src="${src}" loading="lazy" alt="${safeCap}" />
+        <div class="img-cap">${cap}</div>
+      </div>`;
+    }
+
+    function renderSampleCard(s) {
+      const badge = s.is_single
+        ? `<span class="badge badge-single">单图 · 无同场景参考 (oracle_y = 0)</span>`
+        : `<span class="badge badge-multi">多图 · ${s.oracle_y_count} 张配对参考帧 (oracle_y)</span>`;
+      let cm = "";
+      if (s.copy_y1_metrics && typeof s.copy_y1_metrics.psnr === "number") {
+        cm = ` &nbsp;|&nbsp; <b>Copy-Y1</b>: PSNR <code>${s.copy_y1_metrics.psnr.toFixed(2)} dB</code> · LPIPS <code>${s.copy_y1_metrics.lpips_alex.toFixed(4)}</code> · DISTS <code>${s.copy_y1_metrics.dists.toFixed(4)}</code>`;
+      }
+      let grid = imgTileHTML(s.target_img, "目标图 target_x (待压缩 384×384)");
+      (s.oracle_imgs || []).forEach((yp, idx) => {
+        grid += imgTileHTML(yp, `配对参考帧 oracle_y[${idx + 1}]`);
+      });
+      return `<div class="sample-card">
+        <div><b>${s.label}</b> &nbsp; ${badge}</div>
+        <div class="sample-meta">样本 ID：<code>${s.sample_id}</code> &nbsp;|&nbsp; 协议组：<code>${s.protocol_group}</code> &nbsp;|&nbsp; 来源：<code>${s.source_dataset}</code>${cm}</div>
+        <div class="img-grid">${grid}</div>
+      </div>`;
+    }
+
+    // Tab 2: Val 251
+    function renderVal(filter) {
+      const box = document.getElementById("val-samples-container");
+      const items = DATA.val_samples.filter((s) => {
+        if (filter === "single") return s.is_single;
+        if (filter === "multi") return !s.is_single;
+        return true;
+      });
+      box.innerHTML = items.map(renderSampleCard).join("");
+    }
+    document.querySelectorAll("#val-filter .pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#val-filter .pill-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderVal(btn.dataset.filter);
+      });
+    });
+    renderVal("all");
+
+    // Tab 3: All Scenarios
+    const secDescs = {
+      test: "<b>域内测试集 (test_manifest.json · 264 目标图)</b>：单图 124 张（DIV2K 100 + Kodak 24）+ 多图 140 张（HDR+ Subset 80 + DTU MVS 60），磁盘共 5,501 PNG。",
+      ood: "<b>跨库 OOD 测试集 (ood_manifest.json · 522 目标图)</b>：100% 多图场景（KITTI Stereo 2015 200 + Cityscapes OOD 200 + ETH3D 72 + InStereo2K 50），磁盘共 1,344 PNG。",
+      train: "<b>训练集 (train_pool.jsonl · 6,075 实体 / 16,657 张图)</b>：2,944 个单图实体（Flickr2K 2,144 + DIV2K 800）+ 3,131 个多图实体（Cityscapes 2,975 双目对 + HDR+ 139 连拍组 + DTU 17 多视角扫描共 6,664 图）。",
+      tiling: "<b>高分拼图压力测试 (tiling_manifest.json · 40 张 1024×1024)</b>：DIV2K Val (20 张) + ETH3D Test (20 张)，专门评测大图分块编解码边界拼接一致性。"
+    };
+    function renderScenario(sec) {
+      document.getElementById("scenario-desc").innerHTML = secDescs[sec];
+      const box = document.getElementById("scenario-container");
+      if (sec === "test") {
+        box.innerHTML = DATA.test_samples.map(renderSampleCard).join("");
+      } else if (sec === "ood") {
+        box.innerHTML = DATA.ood_samples.map(renderSampleCard).join("");
+      } else if (sec === "train") {
+        box.innerHTML = DATA.train_samples.map((t) => {
+          const tiles = t.imgs.map((p, i) => imgTileHTML(p, `实体帧 #${i + 1}`)).join("");
+          return `<div class="sample-card">
+            <div><b>${t.label}</b></div>
+            <div class="sample-meta">实体 ID：<code>${t.entity_id}</code> &nbsp;|&nbsp; 角色：<code>${t.role_group}</code> &nbsp;|&nbsp; 该实体含 <b>${t.total_imgs_in_entity}</b> 张图</div>
+            <div class="img-grid">${tiles}</div>
+          </div>`;
+        }).join("");
+      } else {
+        box.innerHTML = `<div class="img-grid">` + DATA.tiling_samples.map((t) =>
+          imgTileHTML(t.img, `${t.source_dataset} | ${t.sample_id} | 原尺寸 ${t.orig_hw}`)
+        ).join("") + `</div>`;
+      }
+    }
+    document.querySelectorAll("#scenario-switch .pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#scenario-switch .pill-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderScenario(btn.dataset.sec);
+      });
+    });
+    renderScenario("test");
+
+    // Tab 4: Gallery samples
+    document.getElementById("gallery-samples-container").innerHTML = DATA.gallery_samples.map((g) =>
+      imgTileHTML(g.img, `${g.pool_label} | ${g.gallery_id} (faiss_idx=${g.faiss_idx})`)
+    ).join("");
+  </script>
+</body>
+</html>
