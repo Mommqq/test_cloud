@@ -23,20 +23,24 @@
       "oracle_imgs": []
     },
     {
-      "label": "验证集 · 连拍多图 (P3a Burst)",
-      "sample_id": "val_hdrplus_1125_20151227_131916_499_payload_N001",
+      "label": "验证集 · 连拍多图 (HDR+ Burst，同场景多帧可作 1~K 边信息)",
+      "sample_id": "val_hdrplus_0030_20151007_174654_427_payload_N003",
       "source_dataset": "hdrplus_full",
       "protocol_group": "P3a_burst",
       "is_single": false,
-      "oracle_y_count": 1,
+      "oracle_y_count": 5,
       "copy_y1_metrics": {
-        "psnr": 46.7183,
-        "lpips_alex": 0.00179,
-        "dists": 0.00247
+        "psnr": 29.0738,
+        "lpips_alex": 0.03008,
+        "dists": 0.01597
       },
-      "target_img": "demo_assets/images/val_hdrplus_full_0_x.webp",
+      "target_img": "demo_assets/images/val_hdrplus_rich_x.webp",
       "oracle_imgs": [
-        "demo_assets/images/val_hdrplus_full_0_y0.webp"
+        "demo_assets/images/val_hdrplus_rich_y0.webp",
+        "demo_assets/images/val_hdrplus_rich_y1.webp",
+        "demo_assets/images/val_hdrplus_rich_y2.webp",
+        "demo_assets/images/val_hdrplus_rich_y3.webp",
+        "demo_assets/images/val_hdrplus_rich_y4.webp"
       ]
     },
     {
@@ -122,22 +126,24 @@
       "oracle_imgs": []
     },
     {
-      "label": "域内测试 · 连拍多图 (HDR+ Subset)",
-      "sample_id": "hdrplus_subset_0919_20150906_192348_560_payload_N005",
+      "label": "域内测试 · 连拍多图 (HDR+ Subset，同场景多帧可作 1~K 边信息)",
+      "sample_id": "hdrplus_subset_0006_20160722_115157_431_payload_N003",
       "source_dataset": "hdrplus_subset",
       "protocol_group": "P3a_burst",
       "is_single": false,
-      "oracle_y_count": 3,
+      "oracle_y_count": 5,
       "copy_y1_metrics": {
-        "psnr": 38.4674,
-        "lpips_alex": 0.00702,
-        "dists": 0.0078
+        "psnr": 32.837,
+        "lpips_alex": 0.01697,
+        "dists": 0.01534
       },
-      "target_img": "demo_assets/images/test_hdrplus_subset_0_x.webp",
+      "target_img": "demo_assets/images/test_hdrplus_rich_x.webp",
       "oracle_imgs": [
-        "demo_assets/images/test_hdrplus_subset_0_y0.webp",
-        "demo_assets/images/test_hdrplus_subset_0_y1.webp",
-        "demo_assets/images/test_hdrplus_subset_0_y2.webp"
+        "demo_assets/images/test_hdrplus_rich_y0.webp",
+        "demo_assets/images/test_hdrplus_rich_y1.webp",
+        "demo_assets/images/test_hdrplus_rich_y2.webp",
+        "demo_assets/images/test_hdrplus_rich_y3.webp",
+        "demo_assets/images/test_hdrplus_rich_y4.webp"
       ]
     },
     {
@@ -258,14 +264,16 @@
     },
     {
       "label": "训练集 · HDR+ 连拍组 (139 组 / 1,099 图)",
-      "entity_id": "hdrplus_0155_20161002_145145_822",
+      "entity_id": "hdrplus_0006_20160726_110531_321",
       "source_dataset": "hdrplus_full",
       "role_group": "burst",
-      "total_imgs_in_entity": 3,
+      "total_imgs_in_entity": 7,
       "imgs": [
-        "demo_assets/images/train_hdrplus_full_0.webp",
-        "demo_assets/images/train_hdrplus_full_1.webp",
-        "demo_assets/images/train_hdrplus_full_2.webp"
+        "demo_assets/images/train_hdrplus_rich_0.webp",
+        "demo_assets/images/train_hdrplus_rich_1.webp",
+        "demo_assets/images/train_hdrplus_rich_2.webp",
+        "demo_assets/images/train_hdrplus_rich_3.webp",
+        "demo_assets/images/train_hdrplus_rich_4.webp"
       ]
     },
     {
